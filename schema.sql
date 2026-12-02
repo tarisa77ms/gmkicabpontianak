@@ -1,0 +1,42 @@
+CREATE DATABASE IF NOT EXISTS gmki_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE gmki_db;
+
+CREATE TABLE IF NOT EXISTS users (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ nama VARCHAR(100) NOT NULL,
+ username VARCHAR(50) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL,
+ role ENUM('pengurus','anggota') NOT NULL DEFAULT 'anggota',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS kegiatan (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ nama_kegiatan VARCHAR(150) NOT NULL,
+ tanggal_mulai DATE NOT NULL,
+ tanggal_selesai DATE NULL,
+ tempat VARCHAR(150) NOT NULL,
+ deskripsi TEXT,
+ status ENUM('Akan Datang','Berlangsung','Selesai') NOT NULL DEFAULT 'Akan Datang',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS jadwal (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ kegiatan_id INT NOT NULL,
+ tanggal DATE NOT NULL,
+ waktu TIME NULL,
+ keterangan VARCHAR(255) NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (kegiatan_id) REFERENCES kegiatan(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS kepanitiaan (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ kegiatan_id INT NOT NULL,
+ nama VARCHAR(100) NOT NULL,
+ jabatan VARCHAR(100) NOT NULL,
+ divisi VARCHAR(100),
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (kegiatan_id) REFERENCES kegiatan(id) ON DELETE CASCADE
+);
