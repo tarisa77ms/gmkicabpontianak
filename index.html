@@ -1,1 +1,213 @@
-<!doctype html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>GMKI Pontianak</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GMKI Pontianak — Login</title>
+  <link rel="icon" href="/assets/logo-gmki.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --navy:#0F1B4C; --navy2:#161D6F; --accent:#4F6AF0;
+      --teal:#0EA5A0; --gold:#E5B94B; --green:#10B981;
+      --surface:#F4F6FB; --border:#E2E8F2; --text:#1A2340; --soft:#94A3B8;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow-x:hidden}
+    .bg-orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;animation:drift 12s ease-in-out infinite alternate}
+    .orb-1{width:500px;height:500px;background:radial-gradient(circle,rgba(79,106,240,.22),transparent 70%);top:-150px;right:-100px}
+    .orb-2{width:400px;height:400px;background:radial-gradient(circle,rgba(14,165,160,.15),transparent 70%);bottom:-100px;left:-80px;animation-delay:-4s}
+    .orb-3{width:300px;height:300px;background:radial-gradient(circle,rgba(229,185,75,.12),transparent 70%);top:40%;left:40%;animation-delay:-8s}
+    @keyframes drift{to{transform:translate(30px,20px) scale(1.08)}}
+    body:before{content:'';position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);background-size:32px 32px;pointer-events:none}
+    .login-card{position:relative;width:100%;max-width:1000px;background:rgba(255,255,255,.04);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.1);border-radius:28px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.45);animation:cardIn .6s cubic-bezier(.34,1.2,.64,1) both}
+    @keyframes cardIn{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+    .left-panel{background:linear-gradient(145deg,rgba(79,106,240,.18),rgba(14,165,160,.1));border-right:1px solid rgba(255,255,255,.08);padding:52px 44px;display:flex;flex-direction:column;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:14px;margin-bottom:40px}
+    .brand-icon{width:52px;height:52px;background:linear-gradient(135deg,#E5B94B,#B88A2B);border-radius:15px;display:flex;align-items:center;justify-content:center;color:#172554;font-size:23px;box-shadow:0 8px 24px rgba(229,185,75,.25);flex-shrink:0}
+    .brand-text h1{font-size:22px;font-weight:800;color:#fff;letter-spacing:.7px}
+    .brand-text p{font-size:11px;color:rgba(255,255,255,.48);margin-top:3px}
+    .left-body h2{font-size:29px;font-weight:800;color:#fff;line-height:1.3;margin-bottom:13px}
+    .left-body h2 span{color:#E5B94B}
+    .left-body>p{font-size:14px;color:rgba(255,255,255,.58);line-height:1.8}
+    .feature-list{margin-top:30px;display:flex;flex-direction:column;gap:14px}
+    .feature-item{display:flex;align-items:center;gap:12px;font-size:13px;color:rgba(255,255,255,.72)}
+    .feature-dot{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+    .fd-blue{background:rgba(79,106,240,.25);color:#8294FF}.fd-teal{background:rgba(14,165,160,.25);color:#36D6CB}.fd-gold{background:rgba(229,185,75,.2);color:#E5B94B}.fd-green{background:rgba(16,185,129,.2);color:#34D399}
+    .left-footer{margin-top:40px;font-size:11px;color:rgba(255,255,255,.32);line-height:1.7}
+    .right-panel{background:rgba(255,255,255,.97);padding:52px 44px;display:flex;flex-direction:column;justify-content:center}
+    .panel-head{margin-bottom:27px}.panel-head h2{font-size:23px;font-weight:800;color:var(--text)}.panel-head p{font-size:13px;color:var(--soft);margin-top:5px}
+    .role-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:22px}
+    .role-tab{padding:13px 8px;border:1.5px solid var(--border);border-radius:13px;cursor:pointer;text-align:center;transition:.2s;background:var(--surface);user-select:none}
+    .role-tab:hover{border-color:var(--accent);background:#F0F3FF}
+    .role-tab.active{border-color:var(--accent);background:linear-gradient(135deg,#EEF1FF,#F5F3FF);box-shadow:0 4px 12px rgba(79,106,240,.13)}
+    .role-tab .rt-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;margin:0 auto 7px}
+    .role-tab .rt-label{font-size:12px;font-weight:700;color:var(--soft)}
+    .role-tab.active .rt-label{color:var(--accent)}
+    .rt-anggota .rt-icon{background:#ECFDF5;color:var(--green)}
+    .rt-pengurus .rt-icon{background:#EEF1FF;color:var(--accent)}
+    .role-tab.active.rt-anggota{border-color:var(--green);background:#F0FDF4}.role-tab.active.rt-anggota .rt-label{color:var(--green)}
+    .role-tab.active.rt-pengurus{border-color:var(--accent)}
+    .form-group{margin-bottom:16px}
+    .form-label{font-size:11px;font-weight:700;color:#4A5568;letter-spacing:.4px;text-transform:uppercase;display:block;margin-bottom:7px}
+    .input-wrap{position:relative}
+    .input-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--soft);pointer-events:none}
+    .form-input{width:100%;padding:13px 42px 13px 39px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;color:var(--text);background:var(--surface);outline:none;transition:.2s}
+    .form-input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(79,106,240,.12)}
+    .pw-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;color:var(--soft);font-size:14px;padding:4px}
+    .error-box{display:none;align-items:center;gap:10px;background:#FFF1F2;border:1px solid rgba(244,63,94,.2);border-radius:10px;padding:11px 14px;font-size:13px;color:#9F1239;margin-bottom:16px}
+    .error-box.show{display:flex}.error-box i{color:#F43F5E}
+    .btn-login{width:100%;padding:14px;border:0;border-radius:11px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:.2s;margin-top:4px;background:linear-gradient(135deg,var(--accent),#7C3AED);color:#fff;box-shadow:0 6px 20px rgba(79,106,240,.3)}
+    .btn-login.anggota{background:linear-gradient(135deg,var(--green),var(--teal));box-shadow:0 6px 20px rgba(16,185,129,.25)}
+    .btn-login:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.05)}.btn-login:disabled{opacity:.6;cursor:not-allowed}
+    .form-footer-note{margin-top:20px;text-align:center;font-size:11px;color:var(--soft);line-height:1.7}
+    .loading-overlay{display:none;position:fixed;inset:0;background:rgba(15,27,76,.65);backdrop-filter:blur(6px);z-index:999;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+    .loading-overlay.show{display:flex}.spin-ring{width:52px;height:52px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:#fff;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}.loading-overlay p{color:#fff;font-size:14px;font-weight:600}
+    @media(max-width:768px){.login-card{grid-template-columns:1fr;max-width:450px}.left-panel{display:none}.right-panel{padding:40px 32px}}
+    @media(max-width:440px){.right-panel{padding:32px 24px}}
+  </style>
+</head>
+<body>
+  <div class="bg-orb orb-1"></div><div class="bg-orb orb-2"></div><div class="bg-orb orb-3"></div>
+  <div class="loading-overlay" id="loading"><div class="spin-ring"></div><p id="loading-text">Memverifikasi akun...</p></div>
+
+  <main class="login-card">
+    <section class="left-panel">
+      <div>
+        <div class="brand">
+          <div class="brand-icon"><i class="fa-solid fa-cross"></i></div>
+          <div class="brand-text"><h1>GMKI PONTIANAK</h1><p>Sistem Informasi Organisasi</p></div>
+        </div>
+        <div class="left-body">
+          <h2>Satu portal untuk<br><span>bergerak dan melayani</span></h2>
+          <p>Ruang informasi digital GMKI Cabang Pontianak untuk mengakses kegiatan organisasi, jadwal, serta informasi kepanitiaan secara terpusat.</p>
+          <div class="feature-list">
+            <div class="feature-item"><div class="feature-dot fd-blue"><i class="fa-solid fa-calendar-days"></i></div>Informasi kegiatan organisasi</div>
+            <div class="feature-item"><div class="feature-dot fd-teal"><i class="fa-solid fa-clock"></i></div>Jadwal kegiatan dan agenda</div>
+            <div class="feature-item"><div class="feature-dot fd-gold"><i class="fa-solid fa-people-group"></i></div>Data kepanitiaan dan struktur</div>
+            <div class="feature-item"><div class="feature-dot fd-green"><i class="fa-solid fa-bullhorn"></i></div>Pengumuman untuk anggota</div>
+          </div>
+        </div>
+      </div>
+      <div class="left-footer">Gerakan Mahasiswa Kristen Indonesia<br>Cabang Pontianak · Sistem Informasi Organisasi</div>
+    </section>
+
+    <section class="right-panel">
+      <div class="panel-head"><h2>Selamat Datang 👋</h2><p>Silakan masuk ke Sistem Informasi GMKI Cabang Pontianak.</p></div>
+      <div class="role-tabs">
+        <div class="role-tab rt-anggota active" onclick="selectRole('anggota',this)">
+          <div class="rt-icon"><i class="fa-solid fa-user"></i></div><div class="rt-label">Anggota</div>
+        </div>
+        <div class="role-tab rt-pengurus" onclick="selectRole('pengurus',this)">
+          <div class="rt-icon"><i class="fa-solid fa-user-shield"></i></div><div class="rt-label">Pengurus</div>
+        </div>
+      </div>
+      <div class="error-box" id="error-box"><i class="fa-solid fa-circle-exclamation"></i><span id="error-text">Username atau password salah.</span></div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="username">Username</label>
+          <div class="input-wrap"><i class="fa-solid fa-user input-icon"></i><input type="text" class="form-input" id="username" placeholder="Masukkan username..." autocomplete="username" required></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-wrap"><i class="fa-solid fa-lock input-icon"></i><input type="password" class="form-input" id="password" placeholder="Masukkan password..." autocomplete="current-password" required><button type="button" class="pw-toggle" onclick="togglePassword()" aria-label="Tampilkan password"><i class="fa-solid fa-eye" id="pw-eye-icon"></i></button></div>
+        </div>
+        <button type="submit" class="btn-login anggota" id="btn-login"><i class="fa-solid fa-right-to-bracket"></i><span id="btn-text">Masuk sebagai Anggota</span></button>
+      </form>
+      <div class="form-footer-note">Akses sistem diberikan sesuai hak pengguna.<br>Jika mengalami kendala, hubungi Pengurus GMKI Cabang Pontianak.</div>
+    </section>
+  </main>
+
+  <script>
+    /*
+      Sesuaikan API_URL dengan alamat backend Flask.
+      Contoh: http://127.0.0.1:5000/api/login
+      Jangan menaruh username/password demo tetap di halaman login.
+    */
+    const API_URL = 'http://127.0.0.1:5000/api/login';
+    const ROLE_CONFIG = {
+      anggota: { label: 'Anggota', buttonClass: 'anggota', redirect: '/anggota' },
+      pengurus: { label: 'Pengurus', buttonClass: 'pengurus', redirect: '/pengurus' }
+    };
+    let currentRole = 'anggota';
+
+    function selectRole(role, element) {
+      currentRole = role;
+      document.querySelectorAll('.role-tab').forEach(tab => tab.classList.remove('active'));
+      element.classList.add('active');
+      const config = ROLE_CONFIG[role];
+      const button = document.getElementById('btn-login');
+      button.className = 'btn-login ' + config.buttonClass;
+      document.getElementById('btn-text').textContent = 'Masuk sebagai ' + config.label;
+      hideError();
+    }
+
+    function togglePassword() {
+      const input = document.getElementById('password');
+      const icon = document.getElementById('pw-eye-icon');
+      input.type = input.type === 'password' ? 'text' : 'password';
+      icon.className = input.type === 'password' ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+    }
+    function showError(message) {
+      document.getElementById('error-text').textContent = message;
+      document.getElementById('error-box').classList.add('show');
+    }
+    function hideError() { document.getElementById('error-box').classList.remove('show'); }
+    function showLoading(message) {
+      document.getElementById('loading-text').textContent = message;
+      document.getElementById('loading').classList.add('show');
+    }
+    function hideLoading() { document.getElementById('loading').classList.remove('show'); }
+
+    document.getElementById('loginForm').addEventListener('submit', async function(event) {
+      event.preventDefault();
+      hideError();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const button = document.getElementById('btn-login');
+      if (!username || !password) {
+        showError('Username dan password wajib diisi.');
+        return;
+      }
+      button.disabled = true;
+      button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memverifikasi...</span>';
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, role: currentRole })
+        });
+        const data = await response.json();
+        if (!response.ok || data.status !== 'success') {
+          throw new Error(data.message || 'Username atau password tidak sesuai.');
+        }
+        const user = data.user || {};
+        if (user.role && user.role !== currentRole) {
+          throw new Error('Akun ini tidak memiliki akses sebagai ' + ROLE_CONFIG[currentRole].label + '.');
+        }
+        sessionStorage.setItem('gmki_user', JSON.stringify(user));
+        if (data.token) sessionStorage.setItem('gmki_token', data.token);
+        showLoading('Masuk sebagai ' + ROLE_CONFIG[currentRole].label + '...');
+        window.location.href = user.role === 'pengurus' ? '/pengurus' : '/anggota';
+      } catch (error) {
+        showError(error.message || 'Tidak dapat terhubung ke server. Pastikan backend Flask berjalan.');
+      } finally {
+        button.disabled = false;
+        const config = ROLE_CONFIG[currentRole];
+        button.className = 'btn-login ' + config.buttonClass;
+        button.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Masuk sebagai ' + config.label + '</span>';
+        hideLoading();
+      }
+    });
+  </script>
+</body>
+</html>
+'''
+
+path = Path("/mnt/data/login-gmki-pontianak.html")
+path.write_text(html, encoding="utf-8")
+print(f"Berhasil dibuat: {path}")
